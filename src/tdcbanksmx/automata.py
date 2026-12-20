@@ -24,7 +24,7 @@ from typing import Any,TYPE_CHECKING
 from tdcbanksmx.config import RegexpPatrones, TipoPatron
 import tdcbanksmx.exceptions as ex
 
-from tdcbanksmx.excel_manager import TareaPendiente,ExcelManager,ManagerPendientes,TipoLibro
+from tdcbanksmx.excel_manager import TareasPendientes,ExcelManager,ManagerPendientes,TipoLibro
 
 if TYPE_CHECKING:
     from tdcbanksmx.config import RegexpPatrones
@@ -365,7 +365,7 @@ class AutomataPrime:
         navegante (PointCheckManagerPrime): Instancia encargada de la navegación visual en 
             la interfaz de la CNBV (clicks en coordenadas y obtención de datos).
     """
-    def __init__(self,tareas:TareaPendiente,manipulacion:ExcelManager,navegante:PointCheckManagerPrime)->None:
+    def __init__(self,tareas:TareasPendientes,manipulacion:ExcelManager,navegante:PointCheckManagerPrime)->None:
         self.tareas=tareas
         self.manipulacion=manipulacion
         self.matriz_botones:dict[int,Boton]={}

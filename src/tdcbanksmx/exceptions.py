@@ -39,3 +39,13 @@ class ErrorAlCrearBotones:
     """Ocurre cuando no se pudieron generar de manera correctalos botones al momento de leer la lista de pendientes
     """
     pass
+
+class ErrorAlConectarBaseDatos:
+    """Ocurre cuando el motor sqlite3 no puedo conectarse o crear la base de datos en la ruta especificada
+    """
+    pass
+
+class ErrorAlEjecutarTransaccion(Exception):
+    """Ocurre cuando no se puede ejecutar una transacción en la base de datos
+    """
+    pass

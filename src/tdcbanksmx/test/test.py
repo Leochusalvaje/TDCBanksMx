@@ -1,5 +1,5 @@
 import pytest
-import scripts.automata as aut
+import tdcbanksmx.automata as aut
 import pathlib as path
 
 def test_obtener_serie():

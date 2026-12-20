@@ -87,7 +87,7 @@ class DescripcionArchivosCriticos:
         }
 
 class PathsArchivosCriticos:
-    def __init__(self, descripciones: DescripcionArchivosCriticos = DescripcionArchivosCriticos()):
+    def __init__(self, descripciones: DescripcionArchivosCriticos=None):
 
         ruta_desde_entorno = os.environ.get("TDCBANKSMX_ROOT")
 
@@ -110,22 +110,28 @@ class PathsArchivosCriticos:
         self.dataset=self.base/"Datasets"
         self.scripts=self.base/"src"
         self.tdcbanksmx=self.scripts/"tdcbanksmx"
-        #---LISTA DE TODAS LAS CARPETAS---#
-        self.ALL = [
-            self.base,
-            self.data,
-            self.dataTdc,
-            self.output,
-            self.dataset,
-            self.scripts,
-            self.tdcbanksmx
-        ]
+        self.Checkpoints=self.output/"Checkpoints"
+        self.database=self.tdcbanksmx/"infraestructure"/"database"
+
+
         #---ARCHIVOS---#
-        self.configJson=self.tdcbanksmx/"config.json"
+        self.configJson=self.base/"config.json"
         self.libroControl=self.output/"LibroControl.xlsx"
+        self.DB_ETL=self.database/"etl.db"
+        self.DB_esquema=self.database/"schema.sql"
         #---CREAR DIRECTORIOS---#
+        self._crear_directorios()
         self._descripciones=descripciones
 
+
+    def _crear_directorios(self):
+        directorios = [self.data, self.dataTdc, self.output, self.dataset, self.scripts, self.tdcbanksmx, self.Checkpoints, self.database]
+        for directorio in directorios:
+            if not directorio.exists():
+                logger.info(f"Creando directorio: {self.rutaParaLogger(directorio)}")
+                directorio.mkdir(parents=True, exist_ok=True)
+            else:
+                logger.info(f"Directorio ya existe: {self.rutaParaLogger(directorio)}")
 
 
 
@@ -139,16 +145,17 @@ class PathsArchivosCriticos:
             # Si la ruta no pertenece al proyecto o no es objeto Path, la devuelve tal cual
             return ruta_objetivo
 
-    def _crearDirectorios(self):
-        for _, valor in vars(self).items():
-            if isinstance(valor, Path):
-                if not valor.suffix:  # Solo crear directorios para atributos que son rutas sin extensión
-                    logger.info(f"Asegurando directorio: {self.rutaParaLogger(valor)}")
-                    valor.mkdir(parents=True, exist_ok=True) 
+
     
     def _validarArchivosCriticos(self):
         archivos_criticos = [self.configJson,self.libroControl]
-        info = self._descripciones.guia_archivos
+        try:
+            info = self._descripciones.guia_archivos
+        except Exception as e:
+            logger.warning("Descripciones sobre los archivos criticos para el funcionamiento del ETL no proporcionado, " \
+            f"es posible continuar pero es recomendable documentar cualquier cambio que pueda comprometer el funcionamiento correcto del flujo ETL: {e}")
+            return
+        
         for archivo in archivos_criticos:
             if not archivo.exists():
                 logger.critical(f"Archivo crítico no encontrado: {self.rutaParaLogger(archivo)}. Asegúrate de que el archivo exista en la ruta especificada.")

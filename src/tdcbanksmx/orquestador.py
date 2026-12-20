@@ -5,7 +5,7 @@ from pathlib import Path
 from tdcbanksmx.automata import TiemposConfig,CheckerCoordenada,ConfigVisual,pointCheckboxManager,automataConsultas
 from tdcbanksmx.automata import lista_verdad,AutomataPrime,PointCheckManagerPrime
 import logging
-from tdcbanksmx.excel_manager import rutaCarpetas,ManagerPendientes,ExcelManager,TareaPendiente
+from tdcbanksmx.excel_manager import rutaCarpetas,ManagerPendientes,ExcelManager,TareasPendientes
 
 #Configuracion del nombre del logger para que se muestre en los logs siempre va despues de las importaciones solo en caso de utilizar decoradores poner antes del decorador
 logger=logging.getLogger("Orquestador")
@@ -19,24 +19,25 @@ class ContextoAutomata:
     - lista_fechas (list[str]): Una lista de fechas generada a partir de la configuración del bimestre inicial y final, utilizada para navegar por las fechas dentro del archivo Excel.
     - ventana_excel (ExcelManager): Una instancia de ExcelManager que se encarga de manejar la interacción con los archivos Excel, incluyendo la apertura, lectura y escritura de datos.
     """
-    tareas:list[TareaPendiente]
+    tareas:list[TareasPendientes]
     manipulacion:ExcelManager
     navegante:PointCheckManagerPrime
     lista_fechas:list[str]
 
 
 
-class PipelineOrquestador:
+class ServiceFiles:
     def __init__(self, ruta_config: Path):
         self.despachador = ConfigManager(ruta_config)
-
+        self.patrones = RegexpPatrones(self.despachador.cargar_patrones)
 
         self.paths = PathsArchivosCriticos(DescripcionArchivosCriticos())
 
         try:
-            self.paths._crearDirectorios()
+            self.paths._crear_directorios()
         except Exception as e:
             logger.critical(f"Error al crear directorios: {e} revisar los permisos de escritura en la ruta {self.base}")
+            
         self.paths._validarArchivosCriticos()
 
 
@@ -64,7 +65,7 @@ class ServiceTasks:
 
     def __init__(self,ruta_config:Path):
         self.paths = PathsArchivosCriticos(DescripcionArchivosCriticos())
-        self.tareas_pendientes: list[TareaPendiente] = []
+        self.tareas_pendientes: list[TareasPendientes] = []
         self.despachador = ConfigManager(ruta_config)
         self.patrones = RegexpPatrones(self.despachador.cargar_patrones)
         self.lista_fechas = lista_verdad(
@@ -74,7 +75,7 @@ class ServiceTasks:
         )
 
     def generar_tareas_pendientes(self)->None:
-        lista_tareas_pendientes:list[TareaPendiente]=[]
+        lista_tareas_pendientes:list[TareasPendientes]=[]
 
         for rutaExcel in self.paths.dataTdc.iterdir():
             if rutaExcel.is_file() and rutaExcel.suffix in ['.xlsx', '.xls']:

@@ -1,25 +1,13 @@
 import logging
 import sys
 from pathlib import Path
-from tdcbanksmx.orquestador import PipelineOrquestador
-from tdcbanksmx.cli import build_parser
+from tdcbanksmx.orquestador import ServiceFiles
+from tdcbanksmx.cli.cli import build_parser
 
 #Configuracion del nombre del logger para que se muestre en los logs siempre va despues de las importaciones solo en caso de utilizar decoradores poner antes del decorador
 logger=logging.getLogger("main")
 
-def main():
-    logger.info("--- Iniciando validación de rutas ---")
-    #---Inicializamos el despachador---# 
-    ruta_config = Path(__file__).parent / "config.json"
-    automata=PipelineOrquestador(ruta_config)
-    automata.generar_tareas_pendientes()
-    
-    pendientes=automata.procesar_archivos()
-    logger.info("--- Validación de rutas completada ---")
-    #---Aquí se podrían agregar más pasos del proceso, como iniciar el automata o procesar los pendientes---#
 
-    
-    # Aquí es donde paths.verificar_todo() debería disparar los logs
 def configurar_logging(nivel=logging.DEBUG, modo_consola=True) -> None:
 
     

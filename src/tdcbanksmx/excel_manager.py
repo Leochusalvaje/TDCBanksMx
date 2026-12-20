@@ -10,7 +10,7 @@ from tdcbanksmx.config import RegexpPatrones, TipoPatron
 from typing import Any
 import tdcbanksmx.exceptions as ex
 import time
-
+import json
 
 
 
@@ -36,7 +36,7 @@ class Pendiente:
     completado:bool
 
 @dataclass(slots=True)
-class TareaPendiente:
+class TareasPendientes:
 
     """Representa una tarea específica que el autómata debe ejecutar.
 
@@ -61,6 +61,37 @@ class TareaPendiente:
     ruta_carpeta_destino:Path
     nombre_serie:str
     diccionario_pendientes:dict[int,Pendiente]=field(default_factory=dict)
+
+    @classmethod
+    def to_dict(self) -> dict:
+        """Convierte la instancia de TareaPendiente en un diccionario serializable.
+
+        Returns:
+            dict: Diccionario con los atributos de la tarea pendiente.
+        """
+        return {
+            "ruta_archivo_excel": str(self.ruta_archivo_excel),
+            "ruta_carpeta_destino": str(self.ruta_carpeta_destino),
+            "nombre_serie": self.nombre_serie,
+            "diccionario_pendientes": {k: v.__dict__ for k, v in self.diccionario_pendientes.items()}
+        }
+    @classmethod
+    def from_dict(cls, data: dict) -> 'TareasPendientes':
+        """Crea una instancia de TareaPendiente a partir de un diccionario.
+
+        Args:
+            data (dict): Diccionario con los atributos de la tarea pendiente.
+
+        Returns:
+            TareaPendiente: Nueva instancia creada a partir del diccionario.
+        """
+        diccionario_pendientes = {int(k): Pendiente(**v) for k, v in data.get("diccionario_pendientes", {}).items()}
+        return cls(
+            ruta_archivo_excel=Path(data["ruta_archivo_excel"]),
+            ruta_carpeta_destino=Path(data["ruta_carpeta_destino"]),
+            nombre_serie=data["nombre_serie"],
+            diccionario_pendientes=diccionario_pendientes
+        )
 
     def __repr__(self):
         return (f"Serie: {self.nombre_serie} | "
@@ -119,7 +150,7 @@ class ManagerPendientes:
         return list(pendientes)
     
     @property
-    def mapa_de_pendientes_alfa(self)->dict[int,TareaPendiente]:
+    def mapa_de_pendientes_alfa(self)->dict[int,TareasPendientes]:
         diccionario_de_pendientes={}
         pendientes_consultar= {int(i[-6:]) for i in self.pendientes_de_consulta}
 
@@ -128,7 +159,7 @@ class ManagerPendientes:
             if valor in pendientes_consultar:
                 diccionario_de_pendientes[valor]=Pendiente(fecha=valor,posicion=posicion,completado=False)
 
-        nueva_tarea=TareaPendiente(ruta_archivo_excel=self.mapa.ruta_archivo_excel,
+        nueva_tarea=TareasPendientes(ruta_archivo_excel=self.mapa.ruta_archivo_excel,
                     ruta_carpeta_destino=self.mapa.carpeta_destino,
                     nombre_serie=self.mapa.nombre_serie,
                     diccionario_pendientes=diccionario_de_pendientes)
@@ -142,7 +173,7 @@ class ManagerPendientes:
     #se evita que se generen tareas pendientes erroneas por archivos que se crean despues de revisar los pendientes pero antes de 
     #ejecutar el automata, lo que podria generar errores o confusiones en el proceso de consulta.
     @property    
-    def mapa_de_pendientes(self)-> TareaPendiente:
+    def mapa_de_pendientes(self)-> TareasPendientes:
         indices_pendientes=[]
         for k, i in enumerate(self.dummy_archivos):
             for j in self.pendientes_de_consulta:
@@ -150,7 +181,7 @@ class ManagerPendientes:
                     indices_pendientes.append(k)
 
 
-        nueva_tarea=TareaPendiente(ruta_archivo_excel=self.mapa.ruta_archivo_excel,
+        nueva_tarea=TareasPendientes(ruta_archivo_excel=self.mapa.ruta_archivo_excel,
                     ruta_carpeta_destino=self.mapa.carpeta_destino,
                     nombre_serie=self.mapa.nombre_serie,
                     diccionario_pendientes=indices_pendientes)
